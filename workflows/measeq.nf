@@ -307,6 +307,9 @@ workflow MEASEQ {
 
     GENERATE_WSLH_REPORT (
         ch_consensus,
+        params.vadr_model,
+        params.vadr_mdir,
+        params.skip_vadr,
         ch_n450_nextclade_dataset,
         ch_full_nextclade_dataset
     )
