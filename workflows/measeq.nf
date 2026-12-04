@@ -310,6 +310,7 @@ workflow MEASEQ {
         params.vadr_model,
         params.vadr_mdir,
         params.skip_vadr,
+        params.vadr_together,
         ch_n450_nextclade_dataset,
         ch_full_nextclade_dataset
     )

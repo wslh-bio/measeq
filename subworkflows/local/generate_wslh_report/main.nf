@@ -26,6 +26,7 @@ workflow GENERATE_WSLH_REPORT {
     vadr_model
     vadr_mdir
     skip_vadr
+    vadr_together
     //ch_bam_bai_bed    // channel: [ val(meta), path(bam), path(bai), path(bed) ]    bam files
     ch_n450_nextclade_dataset   // channel: path(dataset_dir_n450)                                 Nextclade N450 dataset
     ch_full_nextclade_dataset    // channel: path(dataset_dir)                                 Nextclade WGS dataset
@@ -36,11 +37,20 @@ workflow GENERATE_WSLH_REPORT {
 
 
     if (!skip_vadr) {
+
+        if (!vadr_together) {
+            ch_vadr_input = ch_consensus
+        } else {
+            ch_vadr_input = ch_consensus
+                .map { meta, fasta -> [ [ id: 'all_samples' ], fasta ] }
+                .groupTuple(sort: 'hash')
+        }
+        ch_vadr_input.view()
     //
     // MODULE: VADR
     //
         VADR (
-            ch_consensus,
+            ch_vadr_input,
             vadr_model,
             vadr_mdir
         )
@@ -56,8 +66,6 @@ workflow GENERATE_WSLH_REPORT {
     // MODULE: Nextclade dataset info
     // TODO: Python script to grab info from pathogen.json for each nextclade dataset
     //
-    ch_n450_nextclade_dataset.view()
-    ch_full_nextclade_dataset.view()
     NEXTCLADE_DB_INFO_N450 (
         ch_n450_nextclade_dataset
     )
