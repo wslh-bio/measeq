@@ -23,7 +23,7 @@ workflow GENERATE_WSLH_REPORT {
 
     take:
     ch_consensus          // channel: [ val(meta), path(fasta) ]                        consensus sequences
-    vadr_model
+    vadr_reference
     vadr_mdir
     skip_vadr
     vadr_together
@@ -45,14 +45,12 @@ workflow GENERATE_WSLH_REPORT {
                 .map { meta, fasta -> [ [ id: 'all_samples' ], fasta ] }
                 .groupTuple(sort: 'hash')
         }
-        ch_vadr_input.view()
+
     //
     // MODULE: VADR
     //
         VADR (
-            ch_vadr_input,
-            vadr_model,
-            vadr_mdir
+            ch_vadr_input
         )
         ch_versions = ch_versions.mix(VADR.out.versions.first())
     }
